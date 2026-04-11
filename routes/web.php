@@ -1,25 +1,78 @@
 <?php
 
+use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BukuController;
+use App\Http\Controllers\KepalaController;
+use App\Http\Controllers\PeminjamanController;
+use App\Http\Controllers\PetugasController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\isAnggota;
+use App\Http\Middleware\isKepalaPerpus;
+use App\Http\Middleware\isPetugas;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Symfony\Component\Routing\Route as RoutingRoute;
 
-Route::get('/', function () {
-    return view('Login');
+//cek apakah sudah login atau belum
+Route::middleware('auth')->group(function () {
+    Route::get('/', function () {
+        // Cek Sesuai Role Nya Masing Masing
+        if (Auth::user()->role === "Anggota") {
+            // Anggota
+            return redirect('/dashboard-anggota');
+        } else if (Auth::user()->role === "Petugas") {
+            // Petugas
+            return redirect('/dashboard-petugas');
+        } else if (Auth::user()->role === "KepalaPerpustakaan") {
+            // Kepala perpustakaan
+            return redirect('/dashboard-kepala-perpustakaan');
+        }
+    });
 });
 
-Route::get('/Login',[AuthController::class, 'Login']);
-Route::get('/Regist', [AuthController::class, 'Regist']);
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/masuk', [AuthController::class, 'masuk']);
-Route::post('/logout', [AuthController::class, 'logout']);
 
-Route::post('/buku', [BukuController ::class, 'store']);
+Route::middleware('guest')->group(function () {
+    Route::get('/Login', [AuthController::class, 'Login'])->name('login');
+    Route::get('/Regist', [AuthController::class, 'Regist']);
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/masuk', [AuthController::class, 'masuk']);
+});
 
-    Route::get('/buku',[BukuController ::class, 'index']);
-    Route::get('/buku/create', [BukuController ::class, 'create']);
-    Route::post('/buku/store', [BukuController ::class, 'store']);
-    Route::get('/buku/{buku:id}/edit', [BukuController ::class, 'edit']);
-    Route::put('/buku/{buku:id}', [BukuController ::class, 'update']);
-    Route::delete('/buku/{buku:id}', [BukuController ::class, 'destroy']);
+Route::get('/logout', [AuthController::class, 'logout']);
+
+Route::middleware(isAnggota::class)->group(function () {
+    Route::get('/dashboard-anggota', [AnggotaController::class, 'dashboardAnggota']);
+    Route::get('/daftar-buku', [AnggotaController::class, 'daftarBuku']);
+    Route::get('/profile-anggota', [ProfileController::class, 'profileAnggota']);
+    Route::get('/detail-buku/{buku:id}', [AnggotaController::class, 'detailBuku']);
+    Route::post('/ajukan-pinjaman', [PeminjamanController::class, 'ajukanBuku']);
+    Route::get('/peminjaman', [AnggotaController::class, 'peminjaman']);
+    Route::post('/pengembalian', [AnggotaController::class, 'pengembalian']);
+    
+    });
+
+    Route::put('/update-profile', [ProfileController::class, 'profile_update'])->middleware('auth');
+
+Route::middleware( isPetugas::class)->group(function () {
+    Route::get('/dashboard-petugas', [PetugasController::class, 'dashboardPetugas']);
+    Route::get('/pengajuan-pinjam', [PetugasController::class, 'pengajuan']);
+    Route::post('/pengajuan-store', [PetugasController::class, 'pengajuanStore']);
+    Route::get('/profile-petugas', [PetugasController::class, 'profilePetugas']);
+    Route::post('/pengajuan-konfirmasi', [PetugasController::class, 'pengajuanKonfirmasi']);
+    Route::get('/pengembalian-buku', [PetugasController::class, 'pengembalian_buku']);
+    Route::put('/pengembalian-konfirmasi/{pengembalian:id}', [PetugasController::class, 'pengembalianKonfirmasi']);
+});
+
+Route::middleware( isKepalaPerpus::class)->group(function () {
+    Route::get('/dashboard-kepala-perpustakaan', [KepalaController::class, 'dashboardKepalaPerpustakaan']);
+    Route::get('/pengguna', [KepalaController::class, 'pengguna']);
+});
+
+
+
+Route::get('/buku', [BukuController::class, 'index']);
+Route::get('/buku/create', [BukuController::class, 'create']);
+Route::post('/buku/store', [BukuController::class, 'store']);
+Route::get('/buku/{buku:id}/edit', [BukuController::class, 'edit']);
+Route::put('/buku/{buku:id}/update', [BukuController::class, 'update']);
+Route::delete('/buku/{buku:id}/delete', [BukuController::class, 'destroy']);

@@ -25,8 +25,8 @@
                 @csrf
 
                 <div class="space-y-1">
-                    <label for="username" class="text-sm font-semibold text-gray-700 ml-1">Username</label>
-                    <input type="text" id="username" name="username" placeholder="Username"
+                    <label for="email" class="text-sm font-semibold text-gray-700 ml-1">email</label>
+                    <input type="text" id="email" name="email" placeholder="email"
                         class="w-full px-4 py-3 rounded-lg border border-gray-400 bg-white/60 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                         required>
                 </div>
@@ -59,6 +59,40 @@
                 </div>
 
                 <div class="pt-4">
+                    <!-- Alert Berhasil -->
+                    @if (session('success'))
+                        <div class="mb-4 flex items-center p-4 text-sm text-green-800 border border-green-300 rounded-xl bg-green-50/50 backdrop-blur-md"
+                            role="alert">
+                            <svg class="flex-shrink-0 inline w-4 h-4 mr-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z" />
+                            </svg>
+                            <div>
+                                <span class="font-medium">Berhasil!</span> {{ session('success') }}
+                            </div>
+                        </div>
+                    @endif
+                
+                    <!-- Alert Error -->
+                    @if (session('error') || $errors->any())
+                        <div class="mb-4 flex items-center p-4 text-sm text-red-800 border border-red-300 rounded-xl bg-red-50/50 backdrop-blur-md"
+                            role="alert">
+                            <svg class="flex-shrink-0 inline w-4 h-4 mr-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9 5a1 1 0 1 1 2 0v5a1 1 0 0 1-2 0V5Zm1 10a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" />
+                            </svg>
+                            <div>
+                                <span class="font-medium">Gagal!</span>
+                                @if (session('error'))
+                                    {{ session('error') }}
+                                @else
+                                    email atau password salah.
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                     <button type="submit"
                         class="w-full py-3 bg-blue-900 hover:bg-blue-950 text-white font-bold rounded-full transition-colors tracking-widest text-sm shadow-lg uppercase">
                         MASUK
@@ -71,7 +105,6 @@
             </p>
         </div>
     </div>
-
 </body>
 
 </html>

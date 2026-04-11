@@ -18,7 +18,8 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('no_telephone');
-            $table->enum('role', ['Anggota', 'Petugas', 'KepalaPerpustakaan'])->default('Anggota');
+            $table->enum('role', ['Anggota', 'Petugas', 'KepalaPerpus'])->default('Anggota');
+            $table->string('profile_photo')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

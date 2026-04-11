@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('judul_buku')->nullable();
             $table->string('penulis')->nullable();
             $table->date('tahun_terbit')->nullable();
-            $table->text('sinopsi')->nullable();
+            $table->text('sinopsis')->nullable();
             $table->integer('stock_buku')->nullable();
             $table->string('cover_image')->nullable();
             $table->timestamps();

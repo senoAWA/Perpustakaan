@@ -4,8 +4,8 @@
         @vite('resources/css/app.css')`
     </head>
     <body>
-<div class="bg-green-500 text-white p-5">
+<div class="bg-blue-500 text-white p-5">
   KALAU HIJAU BERARTI BERES
 </div>
     </body>
-</html>
+</html> 

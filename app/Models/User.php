@@ -3,7 +3,6 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -23,7 +22,8 @@ class User extends Authenticatable
         'email',
         'password',
         'no_telephone',
-        'role'
+        'role',
+        'profile_photo',
     ];
 
     /**
@@ -48,4 +48,22 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+        public function Anggota() {
+        // Satu User Satu Anggota
+        return $this->hasOne(anggota::class, 'user_id');
+    }
+
+    // Relasi User dan Petugas
+    public function Petugas() {
+        // Satu User Satu Anggota
+        return $this->hasOne(petugas::class, 'user_id');
+    }
+
+    // Relasi User Dan Kepala Perpus
+    public function KepalaPerpus() {
+        // Satu User Satu Kepala Perpus
+        return $this->hasOne(kepalaperpus::class, 'user_id');
+    }
+
 }
