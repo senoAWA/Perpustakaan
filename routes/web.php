@@ -61,11 +61,18 @@ Route::middleware( isPetugas::class)->group(function () {
     Route::post('/pengajuan-konfirmasi', [PetugasController::class, 'pengajuanKonfirmasi']);
     Route::get('/pengembalian-buku', [PetugasController::class, 'pengembalian_buku']);
     Route::put('/pengembalian-konfirmasi/{pengembalian:id}', [PetugasController::class, 'pengembalianKonfirmasi']);
+    Route::get('/denda-buku', [PetugasController::class, 'denda_buku']);
+    Route::put('/denda-konfirmasi/{id}', [PetugasController::class, 'dendaKonfirmasi']);
 });
 
 Route::middleware( isKepalaPerpus::class)->group(function () {
     Route::get('/dashboard-kepala-perpustakaan', [KepalaController::class, 'dashboardKepalaPerpustakaan']);
     Route::get('/pengguna', [KepalaController::class, 'pengguna']);
+    Route::get('/pengguna/tambah', [KepalaController::class, 'pengguna_tambah']);
+    Route::post('/pengguna/tambah/store', [KepalaController::class, 'pengguna_tambah_store']);
+    Route::get('/pengguna/{user:id}/edit', [KepalaController::class, 'edit_pengguna']);
+    Route::put('/pengguna/{user:id}/update', [KepalaController::class, 'update_pengguna']);
+    Route::delete('/pengguna/{user:id}/delete', [KepalaController::class, 'delete_pengguna']);
 });
 
 

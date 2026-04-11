@@ -52,20 +52,27 @@ class KepalaController extends Controller
             "users"    =>    $users
         ]);
     }
+    public function pengguna_tambah(){
+        return view('KepalaPerpus.tambah-pengguna',[
+            "title" => "Tambah Pengguna Baru",
+            "page_title" => "Tambah Pengguna Baru",
+        ]);
+    }
 
 
-    public function tambah_pengguna(Request $request)
+    public function pengguna_tambah_store(Request $request)
     {
+        // dd($request->all());
         // Validasi Input
         $request->validate([
             "username" => "required|max:14|unique:users,username",
-            "no_telepon" => "required|numeric|digits_between:10,15",
+            "no_telephone" => "required|numeric|digits_between:10,15",
             "email" => "required|email|unique:users,email",
             "password" => "required|min:6",
             "role"     => "required",
             "profile_photo" => "nullable|image|mimes:jpeg,png,jpg|max:2048",
             "nama_lengkap" => "required|string|min:4|max:32",
-            "nomer_induk" => "required|string|min:6|unique:anggota,nomer_induk|unique:petugas,nomer_induk|unique:kepala_perpus,nomer_induk",
+            "nomer_induk" => "required|string|min:6|unique:anggota,nomer_induk|unique:petugas,nomer_induk|unique:kepalaperpus,nomer_induk",
             "jenis_kelamin" => "required",
             "tanggal_lahir" => "required|date",
             "alamat" => "required|min:10",
@@ -73,9 +80,9 @@ class KepalaController extends Controller
             "username.required" => "Username wajib diisi",
             "username.max" => "Username maksimal 14 karakter",
             "username.unique" => "Username sudah digunakan",
-            "no_telepon.required" => "No Telepon wajib diisi",
-            "no_telepon.numeric" => "No Telepon harus berupa angka",
-            "no_telepon.digits_between" => "No Telepon harus antara 10 sampai 15 digit",
+            "no_telephone.required" => "No telephone wajib diisi",
+            "no_telephone.numeric" => "No telephone harus berupa angka",
+            "no_telephone.digits_between" => "No telephone harus antara 10 sampai 15 digit",
             "email.required" => "Email wajib diisi",
             "email.email" => "Email tidak valid",
             "email.unique" => "Email sudah digunakan",
@@ -110,7 +117,7 @@ class KepalaController extends Controller
         // Buat Data User Baru
         $user = User::create([
             "username"        =>    $request->username,
-            "no_telepon"      =>    $request->no_telepon,
+            "no_telephone"      =>    $request->no_telephone,
             "email"           =>    $request->email,
             "password"        => Hash::make($request->password),
             "role"            =>    $request->role,
@@ -118,7 +125,7 @@ class KepalaController extends Controller
         ]);
 
         // Cek APabila Role Anggota
-        if ($request->role === "anggota") {
+        if ($request->role === "Anggota") {
             anggota::create([
                 "user_id"         =>   $user->id,
                 "nama_lengkap"    =>    $request->nama_lengkap,
@@ -128,7 +135,7 @@ class KepalaController extends Controller
                 "alamat"          =>    $request->alamat,
             ]);
             // Petugas
-        } elseif ($request->role === "petugas") {
+        } elseif ($request->role === "Petugas") {
             petugas::create([
                 "user_id"         =>    $user->id,
                 "nama_lengkap"    =>    $request->nama_lengkap,
@@ -138,7 +145,7 @@ class KepalaController extends Controller
                 "alamat"          =>    $request->alamat,
             ]);
             // Kepala Perpustkaan
-        } elseif ($request->role === "kepala_perpus") {
+        } elseif ($request->role === "KepalaPerpus") {
             kepalaperpus::create([
                 "user_id"         =>    $user->id,
                 "nama_lengkap"    =>    $request->nama_lengkap,
@@ -149,40 +156,41 @@ class KepalaController extends Controller
             ]);
         }
 
-        return redirect('/daftar-pengguna')->with('success', 'Success!, Pengguna berhasil ditambahkan');
+        return redirect('/pengguna')->with('success', 'Success!, Pengguna berhasil ditambahkan');
     }
 
     // Edit Pengguna Form
     public function edit_pengguna(User $user)
     {
-        return view('Kepala_perpus.edit-pengguna', [
-            "Data"    =>    $user
+        return view('KepalaPerpus.edit-pengguna', [
+            "user"    =>    $user
         ]);
     }
 
     // Update Pengguna
     public function update_pengguna(Request $request, User $user)
     {
+        // dd($request->all());
         // Validasi Input
         $request->validate([
             "username" => "required|max:14|unique:users,username," . $user->id,
-            "no_telepon" => "required|numeric|digits_between:10,15",
+            "no_telephone" => "required|numeric|digits_between:10,15",
             "email" => "required|email|unique:users,email," . $user->id,
             "password"   =>   "nullable|min:6",
             "role"      =>     "required",
             "profile_photo" => "nullable|image|mimes:jpeg,png,jpg|max:2048",
             "tanggal_lahir" => "required|date",
             "nama_lengkap" => "required|string|min:4|max:32",
-            "nomer_induk" => "required|string|min:6|unique:anggota,nomer_induk," . optional($user->anggota)->id . "|unique:petugas,nomer_induk," . optional($user->petugas)->id . "|unique:kepala_perpus,nomer_induk," . optional($user->kepala_perpus)->id,
+            "nomer_induk" => "required|string|min:6|unique:anggota,nomer_induk," . optional($user->anggota)->id . "|unique:petugas,nomer_induk," . optional($user->petugas)->id . "|unique:kepalaperpus,nomer_induk," . optional($user->KepalaPerpus)->id,
             "jenis_kelamin" => "required",
             "alamat" => "required|min:10",
         ], [
             "username.required" => "Username wajib diisi",
             "username.max" => "Username maksimal 14 karakter",
             "username.unique" => "Username sudah digunakan",
-            "no_telepon.required" => "No Telepon wajib diisi",
-            "no_telepon.numeric" => "No Telepon harus berupa angka",
-            "no_telepon.digits_between" => "No Telepon harus antara 10 sampai 15 digit",
+            "no_telephone.required" => "No telephone wajib diisi",
+            "no_telephone.numeric" => "No telephone harus berupa angka",
+            "no_telephone.digits_between" => "No telephone harus antara 10 sampai 15 digit",
             "email.required" => "Email wajib diisi",
             "email.email" => "Email tidak valid",
             "email.unique" => "Email sudah digunakan",
@@ -226,9 +234,9 @@ class KepalaController extends Controller
         $newRole = $request->role;
 
         // CEK ROLE KEPALA PERPUS
-        if ($role_saatIni === 'kepala_perpus') {
+        if ($role_saatIni === 'KepalaPerpus') {
             // Cek Jumlah Kepala Perpus
-            $jumlahKepala = User::where('role', 'kepala_perpus')->count();
+            $jumlahKepala = User::where('role', 'KepalaPerpus')->count();
 
             // jika cuma 1 kepala perpus, role tidak boleh diubah
             if ($jumlahKepala <= 1) {
@@ -239,15 +247,15 @@ class KepalaController extends Controller
         // Update Data User
         $user->username = $request->username;
         $user->email = $request->email;
-        $user->no_telepon = $request->no_telepon;
+        $user->no_telephone = $request->no_telephone;
         $user->role = $newRole;
         $user->save();
 
         // Ambil data relasi lama jika ada
         $dataRelasi = null;
-        if ($role_saatIni === 'anggota' && $user->anggota) $dataRelasi = $user->anggota;
-        if ($role_saatIni === 'petugas' && $user->petugas) $dataRelasi = $user->petugas;
-        if ($role_saatIni === 'kepala_perpus' && $user->kepalaPerpus) $dataRelasi = $user->kepalaPerpus;
+        if ($role_saatIni === 'Anggota' && $user->anggota) $dataRelasi = $user->anggota;
+        if ($role_saatIni === 'Petugas' && $user->petugas) $dataRelasi = $user->petugas;
+        if ($role_saatIni === 'KepalaPerpus' && $user->KepalaPerpus) $dataRelasi = $user->KepalaPerpus;
 
         // Hapus relasi lama jika role berubah
         if ($role_saatIni !== $newRole && $dataRelasi) {
@@ -256,21 +264,21 @@ class KepalaController extends Controller
 
         // Buat relasi baru sesuai role baru
         switch ($newRole) {
-            case 'anggota':
+            case 'Anggota':
                 $relasi = $user->anggota;
                 if (!$relasi) {
                     $relasi = new anggota();
                 }
                 break;
 
-            case 'petugas':
+            case 'Petugas':
                 $relasi = $user->petugas;
                 if (!$relasi) {
                     $relasi = new petugas();
                 }
                 break;
 
-            case 'kepala_perpus':
+            case 'KepalaPerpus':
                 $relasi = $user->kepalaPerpus;
                 if (!$relasi) {
                     $relasi = new kepalaperpus();
@@ -295,10 +303,10 @@ class KepalaController extends Controller
     public function delete_pengguna(User $user)
     {
         // Cek Jumlah Kepala Perpus
-        $jumlahKepala = User::where('role', 'kepala_perpus')->count();
+        $jumlahKepala = User::where('role', 'KepalaPerpus')->count();
 
-        // Jika role kepala_perpus dan hanya 1, jangan hapus
-        if ($user->role === 'kepala_perpus' && $jumlahKepala <= 1) {
+        // Jika role KepalaPerpus dan hanya 1, jangan hapus
+        if ($user->role === 'KepalaPerpus' && $jumlahKepala <= 1) {
             return back()->with('error', "Gagal!, Tidak dapat Menghapus <br> Akun Default.");
         }
 
@@ -308,6 +316,6 @@ class KepalaController extends Controller
         }
 
         $user->delete($user->id);
-        return redirect('/daftar-pengguna')->with('success', 'Success!, Berhasil Menghapus Akun.');
+        return redirect('/pengguna')->with('success', 'Success!, Berhasil Menghapus Akun.');
     }
 }

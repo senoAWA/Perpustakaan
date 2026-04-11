@@ -37,10 +37,10 @@
                                         {{ $p->buku->judul_buku }}</td>
                                     <td class="px-8 py-5">{{ $p->tanggal_pinjam }}</td>
 
-                                        <td class="px-8 py-5">
-                                            {{ $p->tanggal_pengembalian ?? 'Menunggu...' }}
-                                        </td>
-  
+                                    <td class="px-8 py-5">
+                                        {{ $p->tanggal_pengembalian ?? 'Menunggu...' }}
+                                    </td>
+
                                     <td class="px-4 py-5">
                                         <button onclick="openDetailModal('{{ $p->id }}')"
                                             class="text-blue-600 hover:text-blue-800 transition transform active:scale-90 inline-block">
@@ -59,7 +59,7 @@
                                                 {{ $p->status }}
                                             </span>
                                         @else
-                                        -
+                                            -
                                         @endif
                                     </td>
                                     <td class="px-6 py-5">
@@ -384,14 +384,23 @@
                                 <tr
                                     class="border-b border-gray-50 hover:bg-gray-50/50 transition duration-300 text-center">
                                     <td class="px-8 py-5 text-left text-gray-400 font-mono tracking-tighter">
-                                        {{ $kembali->buku->kode_buku }}</td>
+                                        {{ $kembali->peminjaman->buku->kode_buku }}</td>
                                     <td class="px-8 py-5 text-left font-bold text-gray-800 leading-tight">
-                                        {{ $kembali->buku->judul_buku }}</td>
-                                    <td class="px-8 py-5">{{ $kembali->tanggal_pinjam }}</td>
-                                    <td class="px-8 py-5 font-bold text-emerald-600">{{ $kembali->tanggal_pengembalian }}
-                                    </td>
+                                        {{ $kembali->peminjaman->buku->judul_buku }}</td>
+                                    <td class="px-8 py-5">{{ $kembali->peminjaman->tanggal_pinjam }}</td>
+                                    @if ($kembali->peminjaman->tanggal_pengembalian == $kembali->tanggal_kembali)
+                                        {{-- Belum jatuh tempo --}}
+                                        <td class="px-8 py-5 font-bold text-emerald-600">
+                                            {{ $kembali->peminjaman->tanggal_pengembalian }}
+                                        </td>
+                                    @else
+                                        {{-- Sudah lewat --}}
+                                        <td class="px-8 py-5 font-bold text-red-600">
+                                            {{ $kembali->peminjaman->tanggal_pengembalian }}
+                                        </td>
+                                    @endif
                                     <td class="px-4 py-5 text-center">
-                                        <a href="{{ route('anggota.buku.detail', $kembali->buku_id) }}"
+                                        <a href=""
                                             class="text-blue-600 hover:text-blue-800 transition transform active:scale-90 inline-block">
                                             <i class="ph-bold ph-arrow-square-out text-2xl"></i>
                                         </a>

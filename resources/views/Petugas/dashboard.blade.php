@@ -17,7 +17,7 @@
         <div class="bg-white rounded-3xl p-6 shadow-sm flex justify-between items-center border border-gray-100 transition-all hover:shadow-md">
             <div>
                 <p class="text-gray-500 text-sm font-medium">Total Buku</p>
-                <h3 class="text-3xl font-bold text-gray-800 mt-1">1,240</h3>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{$buku}}</h3>
                 <div class="flex items-center text-green-500 text-xs mt-2">
                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
@@ -41,8 +41,8 @@
         <!-- Total Anggota -->
         <div class="bg-white rounded-3xl p-6 shadow-sm flex justify-between items-center border border-gray-100 transition-all hover:shadow-md">
             <div>
-                <p class="text-gray-500 text-sm font-medium">Total Anggota</p>
-                <h3 class="text-3xl font-bold text-gray-800 mt-1">856</h3>
+                <p class="text-gray-500 text-sm font-medium">Total Peminjaman</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{$peminjaman}}</h3>
                 <div class="flex items-center text-green-500 text-xs mt-2">
                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
@@ -56,10 +56,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                     </svg>
                 </div>
-                <a href="#" class="text-[10px] text-gray-400 mt-2 flex items-center hover:text-emerald-500 transition-colors">
-                    Lihat Detail 
-                    <svg class="w-2 h-2 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
-                </a>
             </div>
         </div>
 
@@ -67,7 +63,7 @@
         <div class="bg-white rounded-3xl p-6 shadow-sm flex justify-between items-center border border-gray-100 transition-all hover:shadow-md">
             <div>
                 <p class="text-gray-500 text-sm font-medium">Peminjaman Hari Ini</p>
-                <h3 class="text-3xl font-bold text-gray-800 mt-1">42</h3>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{$hari_ini}}</h3>
                 <div class="flex items-center text-orange-500 text-xs mt-2">
                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>

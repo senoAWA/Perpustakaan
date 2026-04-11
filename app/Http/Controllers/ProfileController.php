@@ -71,7 +71,7 @@ class ProfileController extends Controller
         $user->update([
             "username" => $request->username,
             "email" => $request->email,
-            "no_telepon" => $request->no_telepon,
+            "no_telephone" => $request->no_telepon,
         ]);
 
         // CEK KETERSDIAN FOTO

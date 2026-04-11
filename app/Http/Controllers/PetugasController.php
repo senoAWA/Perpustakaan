@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\anggota;
 use App\Models\Buku;
 use App\Models\notif;
 use App\Models\peminjaman;
@@ -14,9 +15,15 @@ class PetugasController extends Controller
 {
     public function dashboardPetugas()
     {
+        $buku = Buku::all()->count();
+        $peminjaman = peminjaman::all()->count();
+        $hari_ini = peminjaman::whereDate('tanggal_pinjam', Carbon::now()->format('Y-m-d'))->count();
         return view('Petugas.dashboard', [
             "title" => "Dashboard Petugas",
-            "page_title" => "Dashboard Petugas"
+            "page_title" => "Dashboard Petugas",
+            "buku" => $buku,
+            "peminjaman" => $peminjaman,
+            "hari_ini" => $hari_ini,
         ]);
     }
 
@@ -139,7 +146,7 @@ class PetugasController extends Controller
         }
     }
 
-
+    //pengembalian
     public function pengembalian_buku()
     {
         $pengembalian = pengembalian::whereIn('status', ['menunggu_konfirmasi'])
@@ -260,4 +267,64 @@ class PetugasController extends Controller
 
         return back()->with('success', 'Pengembalian berhasil dikonfirmasi');
     }
+
+    //denda
+    public function denda_buku()
+    {
+        $denda = pengembalian::whereIn('status', ['menunggu_pembayaran'])
+            ->paginate(10);
+
+        return view('Petugas.denda', [
+            "title" => "Denda Buku",
+            "page_title" => "Denda Buku",
+            "denda"   =>    $denda,
+        ]);
+    }
+
+public function dendaKonfirmasi(Request $request, $id)
+{
+    // Validasi input
+    $request->validate([
+        'jumlah_bayar' => 'required|numeric|min:1'
+    ]);
+
+    // Ambil data
+    $data = pengembalian::findOrFail($id);
+
+    $petugas_id = Auth::user()->petugas->id;
+    $anggota_id = $data->peminjaman->anggota_id;
+
+    // Tambahkan pembayaran (akumulasi)
+    $data->jumlah_bayar += $request->jumlah_bayar;
+
+    // Hitung sisa denda
+    $sisa = $data->nominal - $data->jumlah_bayar;
+
+    // Cek apakah sudah lunas
+    if ($sisa <= 0) {
+        $data->status = "selesai";
+        $data->peminjaman->status = "dikembalikan";
+
+        $data->save();
+        $data->peminjaman->save();
+
+        // Notifikasi lunas
+        notif::create([
+            "anggota_id" => $anggota_id,
+            "message" => "Denda Anda telah lunas. Terima kasih."
+        ]);
+
+        return back()->with('success', 'Denda lunas');
+    }
+
+    // 6. Kalau belum lunas
+    $data->save();
+
+    notif::create([
+        "anggota_id" => $anggota_id,
+        "message" => "Pembayaran diterima, namun belum lunas."
+    ]);
+
+    return back()->with('success', 'Pembayaran diterima, belum lunas');
+}
 }

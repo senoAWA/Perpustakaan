@@ -48,7 +48,7 @@
                                     dikembali: '{{ \Carbon\Carbon::parse($item->tanggal_kembalikan)->format('d/m/Y') }}'
                                 })"
                                     class="bg-[#000080] text-white px-6 py-2 rounded-xl text-[11px] uppercase hover:bg-blue-900 transition shadow-md">
-                                    {{ $item->total_hari_terlambat > 0 ? 'Hitung Denda' : 'Konfirmasi' }}
+                                    Konfirmasi
                                 </button>
                             </td>
                         </tr>

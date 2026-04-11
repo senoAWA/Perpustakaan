@@ -17,6 +17,7 @@ return new class extends Migration
             $table->enum('jenis', ['terlambat', 'rusak', 'hilang'])->nullable();
             $table->enum('status',['menunggu_konfirmasi', 'menunggu_pembayaran', 'selesai'])->nullable();
             $table->integer('nominal')->nullable();
+            $table->integer('jumlah_bayar')->nullable();
             $table->integer('denda')->nullable();
             $table->text('keterangan')->nullable();
             $table->timestamps();

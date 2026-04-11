@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class kepalaperpus extends Model
 {
-    protected $table = 'kepala_perpus';
+    protected $table = 'kepalaperpus';
     protected $guarded = [];
 
     // Relasi Kepala Dan User

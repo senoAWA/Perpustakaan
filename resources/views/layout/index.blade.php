@@ -67,6 +67,12 @@
                             class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
                         pengembalian Buku
                     </a>
+                    <a href="/denda-buku"
+                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
+                        <i
+                            class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
+                        Denda Buku
+                    </a>
                     <a href="/buku"
                         class="flex items-center gap-3 {{ Request::is('buku*') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
                         <i class="ph-bold ph-books text-xl"></i> Buku
@@ -91,7 +97,7 @@
                         <i class="ph-bold ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
                         Pinjam Buku
                     </a>
-                    <a href="/Pengguna"
+                    <a href="/pengguna"
                         class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
                         <i
                             class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
