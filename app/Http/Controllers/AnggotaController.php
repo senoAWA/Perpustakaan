@@ -80,7 +80,7 @@ class AnggotaController extends Controller
         // Ambil Data Anggota Id
         $anggota_id = Auth::user()->Anggota->id ?? null;
         // Ambil Data Pengajuan dan Pengembalian Berdasarkan Anggota Id
-        $pengajuan = peminjaman::whereIn('status', ['menunggu_konfirmasi','menunggu_pembayaran', 'pending'])
+        $pengajuan = peminjaman::whereIn('status', ['menunggu_konfirmasi','menunggu_pembayaran', 'pending','dipinjam'])
             ->where('anggota_id', $anggota_id)
             ->paginate(10);
 

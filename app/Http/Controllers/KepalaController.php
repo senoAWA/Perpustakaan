@@ -3,10 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\anggota;
+use App\Models\Buku;
 use App\Models\kepalaperpus;
+use App\Models\peminjaman;
+use App\Models\pengembalian;
 use App\Models\petugas;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,11 +19,56 @@ class KepalaController extends Controller
 {
     public function dashboardKepalaPerpustakaan()
     {
-        return view('kepala.dashboard-kepala-perpustakaan', [
+        $buku = Buku::all()->count();
+        $user = User::all()->count();
+        $hari_ini = peminjaman::whereDate('tanggal_pinjam', Carbon::now()->format('Y-m-d'))->count();
+
+        return view('KepalaPerpus.dashboard', [
             "title" => "Dashboard Kepala Perpustakaan",
-            "page_title" => "Dashboard Kepala Perpustakaan"
+            "page_title" => "Dashboard Kepala Perpustakaan",
+            "buku" => $buku,
+            "user" => $user,
+            "hari_ini" => $hari_ini,
         ]);
     }
+
+    public function profileKepalaPerpustakaan()
+    {
+        return view('KepalaPerpus.profile', [
+            "title" => "Profile Kepala Perpustakaan",
+            "page_title" => "Profile Kepala Perpustakaan",
+        ]);
+    }
+
+    public function riwayat()
+    {
+        $riwayat = peminjaman::with('pengembalian')
+            ->whereDate('created_at', Carbon::today())
+            ->latest()
+            ->get();
+            // dd($riwayat);
+        return view('KepalaPerpus.riwayat', [
+            "title" => "Riwayat Peminjaman Buku",
+            "page_title" => "Riwayat Peminjaman Buku",
+            "riwayat" => $riwayat,
+        ]);
+    }
+
+
+public function exportPdf()
+{
+    // 1. Ambil data dari database
+            $riwayat = peminjaman::with('pengembalian')
+            ->whereDate('created_at', Carbon::today())
+            ->latest()
+            ->get();
+
+    // 2. Load view + kirim data ke view
+    $pdf = Pdf::loadView('KepalaPerpus.cetak-pdf', compact('riwayat'));
+
+    // 3. Return sebagai file PDF (download)
+    return $pdf->download('riwayat.pdf');
+}
     public function pengguna(Request $request)
     {
         // Searcing
@@ -46,14 +96,15 @@ class KepalaController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        return view('KepalaPerpus.pengguna',[
+        return view('KepalaPerpus.pengguna', [
             "title" => "Pengguna",
             "page_title" => "Pengguna",
             "users"    =>    $users
         ]);
     }
-    public function pengguna_tambah(){
-        return view('KepalaPerpus.tambah-pengguna',[
+    public function pengguna_tambah()
+    {
+        return view('KepalaPerpus.tambah-pengguna', [
             "title" => "Tambah Pengguna Baru",
             "page_title" => "Tambah Pengguna Baru",
         ]);

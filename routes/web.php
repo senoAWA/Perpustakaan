@@ -23,7 +23,7 @@ Route::middleware('auth')->group(function () {
         } else if (Auth::user()->role === "Petugas") {
             // Petugas
             return redirect('/dashboard-petugas');
-        } else if (Auth::user()->role === "KepalaPerpustakaan") {
+        } else if (Auth::user()->role === "KepalaPerpus") {
             // Kepala perpustakaan
             return redirect('/dashboard-kepala-perpustakaan');
         }
@@ -67,12 +67,15 @@ Route::middleware( isPetugas::class)->group(function () {
 
 Route::middleware( isKepalaPerpus::class)->group(function () {
     Route::get('/dashboard-kepala-perpustakaan', [KepalaController::class, 'dashboardKepalaPerpustakaan']);
+    Route::get('/profile-kepala-perpus', [KepalaController::class, 'profileKepalaPerpustakaan']);
     Route::get('/pengguna', [KepalaController::class, 'pengguna']);
     Route::get('/pengguna/tambah', [KepalaController::class, 'pengguna_tambah']);
     Route::post('/pengguna/tambah/store', [KepalaController::class, 'pengguna_tambah_store']);
     Route::get('/pengguna/{user:id}/edit', [KepalaController::class, 'edit_pengguna']);
     Route::put('/pengguna/{user:id}/update', [KepalaController::class, 'update_pengguna']);
     Route::delete('/pengguna/{user:id}/delete', [KepalaController::class, 'delete_pengguna']);
+    Route::get('/riwayat', [KepalaController::class, 'riwayat']);
+    Route::get('/export-pdf', [KepalaController::class, 'exportPdf']);
 });
 
 

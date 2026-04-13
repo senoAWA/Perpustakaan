@@ -118,7 +118,7 @@ class ProfileController extends Controller
         }
 
         // UPDATE ATAU CREATE KEPALA PERPUS
-        if ($user->role == 'Kepala_Perpus') {
+        if ($user->role == 'KepalaPerpus') {
             KepalaPerpus::updateOrCreate(
                 ['user_id' => $user->id],
                 $request->only([

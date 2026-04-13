@@ -92,23 +92,17 @@
                         class="flex items-center gap-3 {{ Request::is('buku*') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
                         <i class="ph-bold ph-books text-xl"></i> Daftar Buku
                     </a>
-                    <a href="#"
-                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i class="ph-bold ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
-                        Pinjam Buku
-                    </a>
                     <a href="/pengguna"
-                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i
-                            class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
-                        Daftar-Pengguna
-                    </a>
-                    <a href="#"
-                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i
-                            class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
-                        Kembalikan
-                    </a>
+                    class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
+                    <i
+                    class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
+                    Daftar-Pengguna
+                </a>
+                <a href="/riwayat"
+                    class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
+                    <i class="ph-bold ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
+                    Riwayat
+                </a>
                 </nav>
             @endif
         </aside>
@@ -155,27 +149,15 @@
                                     class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition">
                                     <i class="ph-bold ph-user-circle text-lg text-orange-500"></i> Profil Saya
                                 </a>
-                                <a href="#"
-                                    class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition">
-                                    <i class="ph-bold ph-gear text-lg text-gray-400"></i> Pengaturan
-                                </a>
                             @elseif (Auth::user()->role == 'Petugas')
                                 <a href="/profile-petugas"
                                     class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition">
                                     <i class="ph-bold ph-user-circle text-lg text-orange-500"></i> Profil Saya
                                 </a>
-                                <a href="#"
-                                    class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition">
-                                    <i class="ph-bold ph-gear text-lg text-gray-400"></i> Pengaturan
-                                </a>
-                            @elseif (Auth::user()->role == 'Kepala_Perpus')
+                            @elseif (Auth::user()->role == 'KepalaPerpus')
                                 <a href="/profile-kepala-perpus"
                                     class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition">
                                     <i class="ph-bold ph-user-circle text-lg text-orange-500"></i> Profil Saya
-                                </a>
-                                <a href="#"
-                                    class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 transition">
-                                    <i class="ph-bold ph-gear text-lg text-gray-400"></i> Pengaturan
                                 </a>
                             @endif
                             <hr class="my-2 border-gray-100">

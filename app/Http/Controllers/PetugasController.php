@@ -161,6 +161,7 @@ class PetugasController extends Controller
 
     public function pengembalianKonfirmasi(Request $request, $id)
     {
+        // dd($request->all());
         $request->validate([
             "total_denda" => "required|numeric",
         ]);
@@ -182,12 +183,11 @@ class PetugasController extends Controller
         // =====================
         $jenis = [];
 
-        if ($request->is_rusak) $jenis[] = 'rusak';
-        if ($request->is_hilang) $jenis[] = 'hilang';
-        if ($request->is_terlambat) $jenis[] = 'terlambat';
+        if ($request->is_rusak == 1) $jenis[] = 'rusak';
+        if ($request->is_hilang == 1) $jenis[] = 'hilang';
+        if ($request->is_terlambat == 1) $jenis[] = 'terlambat';
 
-        $data->jenis = implode(',', $jenis);
-
+        $data->jenis = $jenis ? implode(',', $jenis) : null;
         // =====================
         // KETERANGAN (human readable)
         // =====================
@@ -225,7 +225,7 @@ class PetugasController extends Controller
         } else {
             $data->status = "selesai";
             $peminjaman = $data->peminjaman;
-            $peminjaman->status = "menunggu_pembayaran";
+            $peminjaman->status = "dikembalikan";
             $peminjaman->save();
         }
 
@@ -281,50 +281,50 @@ class PetugasController extends Controller
         ]);
     }
 
-public function dendaKonfirmasi(Request $request, $id)
-{
-    // Validasi input
-    $request->validate([
-        'jumlah_bayar' => 'required|numeric|min:1'
-    ]);
-
-    // Ambil data
-    $data = pengembalian::findOrFail($id);
-
-    $petugas_id = Auth::user()->petugas->id;
-    $anggota_id = $data->peminjaman->anggota_id;
-
-    // Tambahkan pembayaran (akumulasi)
-    $data->jumlah_bayar += $request->jumlah_bayar;
-
-    // Hitung sisa denda
-    $sisa = $data->nominal - $data->jumlah_bayar;
-
-    // Cek apakah sudah lunas
-    if ($sisa <= 0) {
-        $data->status = "selesai";
-        $data->peminjaman->status = "dikembalikan";
-
-        $data->save();
-        $data->peminjaman->save();
-
-        // Notifikasi lunas
-        notif::create([
-            "anggota_id" => $anggota_id,
-            "message" => "Denda Anda telah lunas. Terima kasih."
+    public function dendaKonfirmasi(Request $request, $id)
+    {
+        // Validasi input
+        $request->validate([
+            'jumlah_bayar' => 'required|numeric|min:1'
         ]);
 
-        return back()->with('success', 'Denda lunas');
+        // Ambil data
+        $data = pengembalian::findOrFail($id);
+
+        $petugas_id = Auth::user()->petugas->id;
+        $anggota_id = $data->peminjaman->anggota_id;
+
+        // Tambahkan pembayaran (akumulasi)
+        $data->jumlah_bayar += $request->jumlah_bayar;
+
+        // Hitung sisa denda
+        $sisa = $data->nominal - $data->jumlah_bayar;
+
+        // Cek apakah sudah lunas
+        if ($sisa <= 0) {
+            $data->status = "selesai";
+            $data->peminjaman->status = "dikembalikan";
+
+            $data->save();
+            $data->peminjaman->save();
+
+            // Notifikasi lunas
+            notif::create([
+                "anggota_id" => $anggota_id,
+                "message" => "Denda Anda telah lunas. Terima kasih."
+            ]);
+
+            return back()->with('success', 'Denda lunas');
+        }
+
+        // 6. Kalau belum lunas
+        $data->save();
+
+        notif::create([
+            "anggota_id" => $anggota_id,
+            "message" => "Pembayaran diterima, namun belum lunas."
+        ]);
+
+        return back()->with('success', 'Pembayaran diterima, belum lunas');
     }
-
-    // 6. Kalau belum lunas
-    $data->save();
-
-    notif::create([
-        "anggota_id" => $anggota_id,
-        "message" => "Pembayaran diterima, namun belum lunas."
-    ]);
-
-    return back()->with('success', 'Pembayaran diterima, belum lunas');
-}
 }

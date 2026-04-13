@@ -113,6 +113,36 @@
                 </div>
             </form>
         </div>
+                        @if (session('success'))
+                <div id="alert-success"
+                    class="fixed top-5 right-5 z-[1000] bg-emerald-500 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 animate-bounce">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span class="font-bold">{{ session('success') }}</span>
+                </div>
+                <script>
+                    setTimeout(() => {
+                        document.getElementById('alert-success').remove();
+                    }, 4000);
+                </script>
+            @endif
+
+            @if (session('error'))
+                <div id="alert-error"
+                    class="fixed top-5 right-5 z-[1000] bg-red-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                    <span class="font-bold">{{ session('error') }}</span>
+                </div>
+                <script>
+                    setTimeout(() => {
+                        document.getElementById('alert-error').remove();
+                    }, 4000);
+                </script>
+            @endif
     </div>
 
     <!-- Script Preview Gambar (Opsional) -->
@@ -130,5 +160,31 @@
                 reader.readAsDataURL(file);
             }
         }
+
+                                @if (session('success'))
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: "{{ session('success') }}",
+                        showConfirmButton: false,
+                        timer: 3000,
+                        customClass: {
+                            popup: 'rounded-[2rem]', // Biar tetap membulat sesuai desainmu
+                        }
+                    });
+                @endif
+
+                // Cek jika ada session error
+                @if (session('error'))
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: "{{ session('error') }}",
+                        confirmButtonColor: '#000080',
+                        customClass: {
+                            popup: 'rounded-[2rem]',
+                        }
+                    });
+                @endif
     </script>
 @endsection
