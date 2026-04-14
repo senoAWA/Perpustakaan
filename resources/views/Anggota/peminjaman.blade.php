@@ -98,10 +98,22 @@
                                                 Kembalikan
                                             </button>
                                         @else
-                                            <button disabled
-                                                class="bg-gray-100 text-gray-400 px-6 py-2 rounded-xl text-[11px]  uppercase cursor-not-allowed border border-gray-200">
-                                                -
-                                            </button>
+@if (Auth::user()->Anggota && Auth::user()->Anggota->peminjaman->contains('status', 'menunggu_pembayaran'))
+    <div class="relative group inline-block">
+        <button disabled
+            class="bg-gray-400 text-white px-6 py-2 rounded-xl text-[11px] uppercase cursor-not-allowed shadow-md">
+            Bayar
+        </button>
+        
+        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block 
+                    bg-black text-white text-xs px-4 py-2 rounded-lg shadow-lg 
+                    whitespace-nowrap z-50">
+            Harap bayar denda ke perpus
+            
+            <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-black"></div>
+        </div>
+    </div>
+@endif
                                         @endif
                                     </td>
                                 </tr>
@@ -388,22 +400,61 @@
                                     <td class="px-8 py-5 text-left font-bold text-gray-800 leading-tight">
                                         {{ $kembali->peminjaman->buku->judul_buku }}</td>
                                     <td class="px-8 py-5">{{ $kembali->peminjaman->tanggal_pinjam }}</td>
-                                    @if ($kembali->peminjaman->tanggal_pengembalian == $kembali->tanggal_kembali)
+                                    @if ($kembali->peminjaman->tanggal_pengembalian >= $kembali->tanggal_kembalikan)
                                         {{-- Belum jatuh tempo --}}
                                         <td class="px-8 py-5 font-bold text-emerald-600">
-                                            {{ $kembali->peminjaman->tanggal_pengembalian }}
+                                            {{ $kembali->tanggal_kembalikan }}
                                         </td>
                                     @else
                                         {{-- Sudah lewat --}}
                                         <td class="px-8 py-5 font-bold text-red-600">
-                                            {{ $kembali->peminjaman->tanggal_pengembalian }}
+                                            {{ $kembali->tanggal_kembalikan }}
                                         </td>
                                     @endif
                                     <td class="px-4 py-5 text-center">
-                                        <a href=""
+                                        @php
+                                            // Gunakan parse() biar string dipaksa jadi object Carbon
+                                            $tglPinjamRaw = \Carbon\Carbon::parse($kembali->peminjaman->tanggal_pinjam);
+                                            $tglTempoRaw = \Carbon\Carbon::parse(
+                                                $kembali->peminjaman->tanggal_pengembalian,
+                                            );
+                                            $tglKembaliRaw = $kembali->tanggal_kembalikan
+                                                ? \Carbon\Carbon::parse($kembali->tanggal_kembalikan)
+                                                : null;
+
+                                            $sisa = $kembali->nominal - $kembali->jumlah_bayar;
+                                            $kembalian = $kembali->jumlah_bayar - $kembali->nominal;
+
+                                            $dataDetail = [
+                                                'id' => $kembali->id,
+                                                'nis' => $kembali->peminjaman->anggota->nomer_induk,
+                                                'nama' => $kembali->peminjaman->anggota->nama_lengkap,
+                                                'jk' => $kembali->peminjaman->anggota->jenis_kelamin,
+                                                'alamat' => $kembali->peminjaman->anggota->alamat,
+                                                'tgl_pinjam' => $tglPinjamRaw->format('Y-m-d'),
+                                                'tgl_tempo' => $tglTempoRaw->format('Y-m-d'),
+                                                'tgl_dikembalikan' => $tglKembaliRaw
+                                                    ? $tglKembaliRaw->format('Y-m-d')
+                                                    : '-',
+                                                'terlambat' =>
+                                                    $tglKembaliRaw && $tglKembaliRaw->gt($tglTempoRaw)
+                                                        ? $tglKembaliRaw->diffInDays($tglTempoRaw)
+                                                        : 0,
+                                                'kode_buku' => $kembali->peminjaman->buku->kode_buku,
+                                                'judul_buku' => $kembali->peminjaman->buku->judul_buku,
+                                                'penulis' => $kembali->peminjaman->buku->penulis,
+                                                'tahun_terbit' => $kembali->peminjaman->buku->tahun_terbit,
+                                                'sisa_denda' => $sisa > 0 ? $sisa : 0,
+                                                'kembalian' => $kembalian > 0 ? $kembalian : 0,
+                                                'jumlah_bayar' => $kembali->jumlah_bayar,
+                                                'total_denda' => $kembali->nominal,
+                                            ];
+                                        @endphp
+
+                                        <button onclick="openDetailModalSelesai({{ json_encode($dataDetail) }})"
                                             class="text-blue-600 hover:text-blue-800 transition transform active:scale-90 inline-block">
                                             <i class="ph-bold ph-arrow-square-out text-2xl"></i>
-                                        </a>
+                                        </button>
                                     </td>
                                     <td class="px-6 py-5 text-center">
                                         <span
@@ -417,6 +468,154 @@
             </div>
         </div>
 
+        <div id="modalDetail"
+            class="fixed inset-0 z-[1000] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+
+            <div
+                class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl p-10 transform transition-all duration-300 transform scale-95 opacity-0">
+
+                <div class="flex items-center justify-between mb-10 pb-4 border-b">
+                    <h2 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                        <i class="ph-bold ph-envelope-open text-amber-500"></i> Detail Pengembalian
+                    </h2>
+                    <button onclick="closeDetailModalSelesai()"
+                        class="text-sm font-semibold text-slate-400 hover:text-slate-600 transition">
+                        Close
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+
+                    <div class="space-y-6">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Informasi Anggota</h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">NIS / NIK</label>
+                                <div id="view_nis"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 font-medium border border-gray-200">
+                                    980122112</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">NAMA ANGGOTA</label>
+                                <div id="view_nama"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 font-medium border border-gray-200">
+                                    Gilang Indrawan</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">JENIS KELAMIN</label>
+                                <div id="view_jk"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 font-medium border border-gray-200">
+                                    Laki-laki</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">ALAMAT</label>
+                                <div id="view_alamat"
+                                    class="rounded-xl bg-gray-100 p-4 text-slate-700 font-medium border border-gray-200 min-h-[100px]">
+                                    Jalan Kalapa Kota</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Detail Pengembalian</h3>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">TANGGAL PINJAM</label>
+                                <div id="view_tgl_pinjam"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm">
+                                    2026-03-25</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-red-500 uppercase">JATUH TEMPO</label>
+                                <div id="view_tgl_tempo"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm">
+                                    2026-03-28</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-red-500 uppercase">TANGGAL KEMBALI</label>
+                                <div id="view_tgl_kembali"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm">
+                                    2026-03-29</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-red-500 uppercase">TOTAL HARI
+                                    TERLAMBAT</label>
+                                <div id="view_terlambat"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm">2 hari
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 mt-2">
+                            <span id="view_status_pinjam"
+                                class="rounded-full bg-blue-100 px-4 py-1 text-xs font-bold text-blue-600 uppercase">dikembalikan</span>
+                            <span id="view_status_kembali"
+                                class="rounded-full bg-blue-100 px-4 py-1 text-xs font-bold text-blue-600 uppercase">dikonfirmasi</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">KODE</label>
+                                <div id="view_kode_buku"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm italic">
+                                    BUK000100</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">JUDUL BUKU</label>
+                                <div id="view_judul_buku"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm font-medium">
+                                    Sang Alkemis</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">PENULIS</label>
+                                <div id="view_penulis"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm font-medium">
+                                    Paulo Coelo</div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-500 uppercase">TAHUN TERBIT</label>
+                                <div id="view_tahun"
+                                    class="rounded-xl bg-gray-100 p-3 text-slate-700 border border-gray-200 text-sm">
+                                    2026-04-03</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 pt-8 border-t border-slate-100 space-y-4">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Rincian Pembayaran Denda</h3>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div class="space-y-4">
+                            <div
+                                class="flex justify-between items-center rounded-2xl bg-red-50 p-5 border border-red-100 shadow-inner">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Sisa Denda</span>
+                                <span id="view_sisa_denda" class="text-lg font-black text-red-600">Rp 8.000</span>
+                            </div>
+                            <div
+                                class="flex justify-between items-center rounded-2xl bg-emerald-50 p-5 border border-emerald-100 shadow-inner">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Kembalian</span>
+                                <span id="view_kembalian" class="text-lg font-black text-emerald-600">Rp 12.000</span>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div
+                                class="flex justify-between items-center rounded-2xl bg-gray-100 p-5 border border-gray-200 shadow-inner">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Jumlah Bayar (Tunai)</span>
+                                <span id="view_bayar" class="text-lg font-bold text-slate-800">Rp 20.000</span>
+                            </div>
+                            <div
+                                class="flex justify-between items-center rounded-2xl bg-gray-100 p-5 border border-gray-200 shadow-inner">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Total Denda Bayar</span>
+                                <span id="view_total_denda" class="text-lg font-bold text-slate-800">Rp 20.000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
 
 
 
@@ -480,5 +679,75 @@
                 closeModal();
             }
         }
+        const modalDetail = document.getElementById('modalDetail');
+        const modalContent = modalDetail.querySelector('.relative');
+
+        // Fungsi format rupiah
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        function openDetailModalSelesai(data) {
+            // 1. Isi data dinamis ke dalam modal
+            document.getElementById('view_nis').innerText = data.nis;
+            document.getElementById('view_nama').innerText = data.nama;
+            document.getElementById('view_jk').innerText = data.jk;
+            document.getElementById('view_alamat').innerText = data.alamat;
+
+            document.getElementById('view_tgl_pinjam').innerText = data.tgl_pinjam;
+            document.getElementById('view_tgl_tempo').innerText = data.tgl_tempo;
+            document.getElementById('view_tgl_kembali').innerText = data.tgl_dikembalikan;
+            document.getElementById('view_terlambat').innerText = data.terlambat + ' hari';
+
+            document.getElementById('view_kode_buku').innerText = data.kode_buku;
+            document.getElementById('view_judul_buku').innerText = data.judul_buku;
+            document.getElementById('view_penulis').innerText = data.penulis;
+            document.getElementById('view_tahun').innerText = data.tahun_terbit;
+
+            // Data denda
+            document.getElementById('view_sisa_denda').innerText = formatRupiah(data.sisa_denda);
+            document.getElementById('view_kembalian').innerText = formatRupiah(data.kembalian);
+            document.getElementById('view_bayar').innerText = formatRupiah(data.jumlah_bayar);
+            document.getElementById('view_total_denda').innerText = formatRupiah(data.total_denda);
+
+            // 2. Tampilkan modal dengan transisi
+            modalDetail.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Kunci scroll layar utama
+
+            // Transisi Halus (Slight scale up + fadeIn)
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeDetailModalSelesai() {
+            // Transisi Halus (Scale down + fadeOut)
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modalDetail.classList.add('hidden');
+                document.body.style.overflow = 'auto'; // Balikin scroll
+            }, 300); // Harus sama dengan duration-300 di HTML
+        }
+
+        // Tambahan: Klik di area backdrop (Slate) buat nutup
+        modalDetail.addEventListener('click', (event) => {
+            if (event.target === modalDetail) {
+                closeDetailModalSelesai();
+            }
+        });
+
+        // Tambahan: Tekan ESC buat nutup
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modalDetail.classList.contains('hidden')) {
+                closeDetailModal();
+            }
+        });
     </script>
 @endsection

@@ -11,9 +11,9 @@
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <style>
-    [x-cloak] { 
-    display: none !important; 
-}
+    [x-cloak] {
+        display: none !important;
+    }
 </style>
 
 <body class="bg-gray-100 font-sans">
@@ -38,15 +38,15 @@
                 <nav class="flex flex-col gap-2">
                     <a href="/"
                         class="flex items-center gap-3 {{ Request::is('dashboard') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-house text-xl"></i> Dashboard
+                        <i class="ph ph-house text-xl"></i> Dashboard
                     </a>
                     <a href="/daftar-buku"
                         class="flex items-center gap-3 {{ Request::is('daftar-buku') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-books text-xl"></i> Daftar Buku
+                        <i class="ph ph-books text-xl"></i> Daftar Buku
                     </a>
                     <a href="/peminjaman"
                         class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i class="ph-bold ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
+                        <i class="ph ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
                         Peminjaman Buku
                     </a>
                 </nav>
@@ -54,55 +54,55 @@
                 <nav class="flex flex-col gap-2">
                     <a href="/"
                         class="flex items-center gap-3 {{ Request::is('dashboard') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-house text-xl"></i> Dashboard
+                        <i class="ph ph-house text-xl"></i> Dashboard
                     </a>
                     <a href="/pengajuan-pinjam"
                         class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i class="ph-bold ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
+                        <i class="ph ph-git-pull-request text-xl group-hover:rotate-12 transition-transform"></i>
                         Pengajuan Pinjam
                     </a>
                     <a href="/pengembalian-buku"
                         class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i
-                            class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
-                        pengembalian Buku
+                        <i class="ph ph-arrow-u-up-left text-xl group-hover:-rotate-12 transition-transform"></i>
+                        Pengembalian Buku
                     </a>
                     <a href="/denda-buku"
                         class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                        <i
-                            class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
-                        Denda Buku
+                        <i class="ph ph-coins text-xl group-hover:shake transition-transform"></i> Denda Buku
                     </a>
                     <a href="/buku"
                         class="flex items-center gap-3 {{ Request::is('buku*') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-books text-xl"></i> Buku
+                        <i class="ph ph-book-bookmark text-xl"></i> Buku
                     </a>
                     <a href="/riwayat"
                         class="flex items-center gap-3 {{ Request::is('riwayat') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-books text-xl"></i> Riwayat
+                        <i class="ph ph-clock-counter-clockwise text-xl"></i> Laporan
                     </a>
                 </nav>
             @elseif (Auth::user()->role == 'KepalaPerpus')
                 <nav class="flex flex-col gap-2">
                     <a href="/"
                         class="flex items-center gap-3 {{ Request::is('dashboard') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-house text-xl"></i> Dashboard
+                        <i class="ph ph-house text-xl"></i> Dashboard
                     </a>
-                    <a href="/daftar-buku"
+                    <a href="/buku"
                         class="flex items-center gap-3 {{ Request::is('buku*') ? 'bg-white/20' : 'hover:bg-white/10' }} py-3 px-4 rounded-full transition">
-                        <i class="ph-bold ph-books text-xl"></i> Daftar Buku
+                        <i class="ph ph-books text-xl"></i> Daftar Buku
+                    </a>
+                    <a href="/riwayat-denda-buku"
+                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
+                        <i class="ph ph-coins text-xl group-hover:shake transition-transform"></i>Riwayat Denda Buku
                     </a>
                     <a href="/pengguna"
-                    class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                    <i
-                    class="ph-bold ph-arrow-counter-clockwise text-xl group-hover:-rotate-12 transition-transform"></i>
-                    Daftar-Pengguna
-                </a>
-                <a href="/riwayat"
-                    class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
-                    <i class="ph-bold ph-hand-pointing text-xl group-hover:rotate-12 transition-transform"></i>
-                    Riwayat
-                </a>
+                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
+                        <i class="ph ph-users-four text-xl group-hover:-rotate-12 transition-transform"></i> Daftar
+                        Pengguna
+                    </a>
+                    <a href="/riwayat"
+                        class="flex items-center gap-3 py-3 px-4 hover:bg-white/10 rounded-full transition group">
+                        <i class="ph ph-clock-counter-clockwise text-xl group-hover:rotate-12 transition-transform"></i>
+                        Laporan
+                    </a>
                 </nav>
             @endif
         </aside>
@@ -113,11 +113,21 @@
                 <h2 class="text-2xl font-bold text-red-700">@yield('page_title')</h2>
 
                 <div class="flex items-center gap-6">
-                    <button class="relative hover:bg-gray-200 p-2 rounded-full transition">
-                        <i class="ph-bold ph-bell text-2xl text-gray-700"></i>
-                        <span
-                            class="absolute top-1 right-1 bg-red-500 text-white text-[10px] px-1.5 rounded-full border-2 border-gray-100">7</span>
-                    </button>
+                    @if (Auth::user()->role === 'Anggota')
+                        @if (Auth::user()->Anggota)
+                            <button onclick="window.location.href='/notif/{{ Auth::user()->Anggota->id }}'"
+                                class="relative hover:bg-gray-200 p-2 rounded-full transition">
+                                <i class="ph-bold ph-bell text-2xl text-gray-700"></i>
+                                @php
+                                    $notif = Auth::user()->Anggota->notif->where('status', 'unread')->count();
+                                @endphp
+                                @if ($notif !== 0)
+                                    <span
+                                        class="absolute top-1 right-1 bg-red-500 text-white text-[10px] px-1.5 rounded-full border-2 border-gray-100">{{ $notif }}</span>
+                                @endif
+                            </button>
+                        @endif
+                    @endif
 
                     <!-- Profile Dropdown Container -->
                     <div class="relative group">

@@ -4,11 +4,66 @@
 
 @section('content')
     <div class="p-8">
-        <div class="mb-6">
-            <h2 class="text-2xl font-semibold text-gray-800">Daftar pengembalian - Pending</h2>
-            <p class="text-sm text-gray-500">Konfirmasi pengembalian dan kelola denda keterlambatan/kerusakan.</p>
+        <div class="flex justify-between">
+            <div class="mb-6">
+                <h2 class="text-2xl font-semibold text-gray-800">Daftar pengembalian - Pending</h2>
+                <p class="text-sm text-gray-500">Konfirmasi pengembalian dan kelola denda keterlambatan/kerusakan.</p>
+            </div>
+            <div class="mb-6">
+                <button onclick="toggleModal('modalDenda')"
+                    class="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition duration-200 shadow-md">
+                    <i class="ph ph-pencil-line text-xl"></i>
+                    <span class="font-medium">Edit Harga Denda</span>
+                </button>
+            </div>
         </div>
+        {{-- Modal Ganti Denda --}}
 
+        <div id="modalDenda"
+            class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+
+            <div class="bg-white rounded-xl shadow-2xl w-full max-w-md transform transition-all">
+                <div class="flex items-center justify-between p-6 border-b">
+                    <h3 class="text-xl font-bold text-slate-800">Ubah Harga Denda</h3>
+                    <button onclick="toggleModal('modalDenda')" class="text-slate-400 hover:text-slate-600">
+                        <i class="ph ph-x text-2xl"></i>
+                    </button>
+                </div>
+
+                <form action="/update-denda/{{$denda->id}}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="p-6">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2 italic">
+                            Settingan Buku Saat ini
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">Rp</span>
+                            <input type="number" name="harga_denda" value="{{ $denda->harga_denda }}"
+                                class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition"
+                                placeholder="0" required>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">Rp</span>
+                            <input type="number" name="harga_denda" value="{{ $denda->harga_denda }}"
+                                class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition"
+                                placeholder="0" required>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 p-6 bg-slate-50 rounded-b-xl">
+                        <button type="button" onclick="toggleModal('modalDenda')"
+                            class="px-4 py-2 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium shadow-lg transition">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
         <!-- TABLE AREA -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <table class="w-full text-left">
@@ -39,7 +94,7 @@
                                     onclick="openReturnModal({
                                     id: '{{ $item->id }}',
                                     terlambat: {{ $item->total_hari_terlambat }},
-                                    denda_harian: {{ $item->denda ?? 0 }},
+                                    denda_harian: {{ $denda->harga_denda ?? 0 }},
                                     judul: '{{ $item->peminjaman->buku->judul_buku ?? 'N/A' }}',
                                     kode: '{{ $item->peminjaman->buku->kode_buku ?? 'N/A' }}',
                                     nama: '{{ $item->peminjaman->anggota->nama_lengkap ?? 'N/A' }}',
@@ -117,7 +172,8 @@
                                     <p id="display_kembali" class="font-bold text-gray-700"></p>
                                 </div>
                                 <div id="terlambat_badge" class="p-4 rounded-2xl border bg-green-50 border-green-100">
-                                    <p id="terlambat_label" class="text-[10px] uppercase font-bold text-green-400">Terlambat
+                                    <p id="terlambat_label" class="text-[10px] uppercase font-bold text-green-400">
+                                        Terlambat
                                     </p>
                                     <p id="display_terlambat" class="font-bold text-green-600">0 Hari</p>
                                 </div>
@@ -480,5 +536,24 @@
                 }
             });
         @endif
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex'); // Pastikan flex aktif saat muncul
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // Opsional: Tutup modal kalau user klik di area hitam (backdrop)
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalDenda');
+            if (event.target == modal) {
+                toggleModal('modalDenda');
+            }
+        }
     </script>
 @endsection

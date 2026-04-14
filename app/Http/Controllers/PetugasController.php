@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\anggota;
 use App\Models\Buku;
+use App\Models\denda;
 use App\Models\notif;
 use App\Models\peminjaman;
 use App\Models\pengembalian;
@@ -62,7 +63,7 @@ class PetugasController extends Controller
     {
         // dd($request->all());
         $request->validate([
-            "tanggal_pengembalian"  =>     "required|date",
+            "tanggal_pengembalian"  =>     "nullable|date",
         ]);
 
         $data = peminjaman::findOrFail($request->peminjaman_id);
@@ -152,10 +153,12 @@ class PetugasController extends Controller
         $pengembalian = pengembalian::whereIn('status', ['menunggu_konfirmasi'])
             ->paginate(10);
 
+        $denda = denda::first();
         return view('Petugas.pengembalian', [
             "title" => "Pengembalian Buku",
             "page_title" => "Pengembalian Buku",
             "pengembalian"   =>    $pengembalian,
+            "denda" => $denda,
         ]);
     }
 
@@ -222,11 +225,19 @@ class PetugasController extends Controller
             $peminjaman = $data->peminjaman;
             $peminjaman->status = "menunggu_pembayaran";
             $peminjaman->save();
+            // Update Stok
+            $buku = $peminjaman->buku;
+            $buku->stock_buku += 1;
+            $buku->save();
         } else {
             $data->status = "selesai";
             $peminjaman = $data->peminjaman;
             $peminjaman->status = "dikembalikan";
             $peminjaman->save();
+            // Update Stok
+            $buku = $peminjaman->buku;
+            $buku->stock_buku += 1;
+            $buku->save();
         }
 
 
@@ -273,11 +284,15 @@ class PetugasController extends Controller
     {
         $denda = pengembalian::whereIn('status', ['menunggu_pembayaran'])
             ->paginate(10);
-
+        $denda_dibayar = pengembalian::whereIn('status', ['selesai'])
+            ->whereNotNull('denda')
+            ->paginate(10);
         return view('Petugas.denda', [
             "title" => "Denda Buku",
             "page_title" => "Denda Buku",
             "denda"   =>    $denda,
+            "denda_dibayar" => $denda_dibayar,
+            "dendaa" => denda::first(),
         ]);
     }
 
@@ -326,5 +341,13 @@ class PetugasController extends Controller
         ]);
 
         return back()->with('success', 'Pembayaran diterima, belum lunas');
+    }
+
+    public function updateDenda(Request $request, $id)
+    {
+        $data = denda::findOrFail($id);
+        $data->harga_denda = $request->harga_denda;
+        $data->save();
+        return back()->with('success', 'Denda berhasil diperbarui');
     }
 }

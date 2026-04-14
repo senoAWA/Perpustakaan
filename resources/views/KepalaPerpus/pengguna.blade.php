@@ -7,7 +7,7 @@
         <div class="flex justify-between items-center mb-6">
             <form action="/pengguna" method="GET" class="flex gap-2">
                 <div class="relative">
-                    <input type="text" name="cari" placeholder="Cari Username, NIK/NIS, E..."
+                    <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari Username, NIK/NIS, E..."
                         class="w-64 pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
                     <div class="absolute left-3 top-2.5 text-gray-400">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -60,10 +60,10 @@
                                 </div>
                             </td>
                             <td class="py-4">{{ $user->username }}</td>
-                            <td class="py-4">{{ $user->name }}</td>
+                            <td class="py-4">{{ $user->Anggota->nama_lengkap ?? $user->Petugas->nama_lengkap ?? $user->KepalaPerpus->nama_lengkap ?? '-' }}</td>
                             <td class="py-4 text-blue-500">{{ $user->email }}</td>
-                            <td class="py-4 text-center">{{ $user->phone }}</td>
-                            <td class="py-4 text-center">{{ $user->id_number }}</td>
+                            <td class="py-4 text-center">{{ $user->no_telephone }}</td>
+                            <td class="py-4 text-center">{{ $user->Anggota->nomer_induk ?? $user->Petugas->nomer_induk ?? $user->KepalaPerpus->nomer_induk ?? '-' }}</td>
                             <td class="py-4">
                                 <span class="px-2 py-1 rounded-full bg-gray-100 text-xs">
                                     {{ $user->role }}

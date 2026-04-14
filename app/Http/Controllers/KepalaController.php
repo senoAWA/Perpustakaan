@@ -32,6 +32,18 @@ class KepalaController extends Controller
         ]);
     }
 
+    public function RiwayatDendaBuku()
+    {
+        $denda_dibayar = pengembalian::whereIn('status', ['selesai'])
+            ->whereNotNull('denda')
+            ->paginate(10);
+        return view('KepalaPerpus.denda', [
+            "title" => "Riwayat Denda Buku",
+            "page_title" => "Riwayat Denda Buku",
+            "denda_dibayar" => $denda_dibayar,
+        ]);
+    }
+
     public function profileKepalaPerpustakaan()
     {
         return view('KepalaPerpus.profile', [
@@ -40,66 +52,43 @@ class KepalaController extends Controller
         ]);
     }
 
-    public function riwayat()
-    {
-        $riwayat = peminjaman::with('pengembalian')
-            ->whereDate('created_at', Carbon::today())
-            ->latest()
-            ->get();
-            // dd($riwayat);
-        return view('KepalaPerpus.riwayat', [
-            "title" => "Riwayat Peminjaman Buku",
-            "page_title" => "Riwayat Peminjaman Buku",
-            "riwayat" => $riwayat,
-        ]);
-    }
-
-
-public function exportPdf()
-{
-    // 1. Ambil data dari database
-            $riwayat = peminjaman::with('pengembalian')
-            ->whereDate('created_at', Carbon::today())
-            ->latest()
-            ->get();
-
-    // 2. Load view + kirim data ke view
-    $pdf = Pdf::loadView('KepalaPerpus.cetak-pdf', compact('riwayat'));
-
-    // 3. Return sebagai file PDF (download)
-    return $pdf->download('riwayat.pdf');
-}
     public function pengguna(Request $request)
     {
-        // Searcing
-        $cari = $request->input('cari');
+        // Gunakan trim() supaya kalau user typo spasi di awal/akhir tidak error
+        $cari = trim($request->input('cari'));
 
-        // Ambil Data User Berdasarkan Pencarian di Kolom Username, Email, Nama Lengkap, Nomer Induk
-        $users = User::when($cari, function ($query) use ($cari) {
-            $query->where(function ($query) use ($cari) {
-                $query->where('username', 'like', "%{$cari}%")
-                    ->orWhere('email', 'like', "%{$cari}%")
-                    ->orWhereHas('anggota', function ($q) use ($cari) {
-                        $q->where('nama_lengkap', 'like', "%{$cari}%")
-                            ->orWhere('nomer_induk', 'like', "%{$cari}%");
-                    })
-                    ->orWhereHas('petugas', function ($q) use ($cari) {
-                        $q->where('nama_lengkap', 'like', "%{$cari}%")
-                            ->orWhere('nomer_induk', 'like', "%{$cari}%");
-                    })
-                    ->orWhereHas('kepalaPerpus', function ($q) use ($cari) {
+        $users = User::query()
+            ->when($cari, function ($query) use ($cari) { // Level 1: Masuk ke query utama
+                $query->where(function ($subQuery) use ($cari) { // Level 2: Masuk ke grouping orWhere
+                    $subQuery->where('username', 'like', "%{$cari}%")
+                        ->orWhere('email', 'like', "%{$cari}%");
+
+                    // Level 3: Masuk ke dalam orWhereHas (Relasi Anggota)
+                    $subQuery->orWhereHas('anggota', function ($q) use ($cari) {
                         $q->where('nama_lengkap', 'like', "%{$cari}%")
                             ->orWhere('nomer_induk', 'like', "%{$cari}%");
                     });
-            });
-        })
+
+                    // Level 3: Masuk ke dalam orWhereHas (Relasi Petugas)
+                    $subQuery->orWhereHas('petugas', function ($q) use ($cari) {
+                        $q->where('nama_lengkap', 'like', "%{$cari}%")
+                            ->orWhere('nomer_induk', 'like', "%{$cari}%");
+                    });
+
+                    // Level 3: Masuk ke dalam orWhereHas (Relasi Kepala Perpus)
+                    $subQuery->orWhereHas('kepalaPerpus', function ($q) use ($cari) {
+                        $q->where('nama_lengkap', 'like', "%{$cari}%")
+                            ->orWhere('nomer_induk', 'like', "%{$cari}%");
+                    });
+                });
+            })->orderByRaw("FIELD(role, 'KepalaPerpus', 'Petugas', 'Anggota')")
             ->paginate(5)
             ->withQueryString();
-
         return view('KepalaPerpus.pengguna', [
-            "title" => "Pengguna",
-            "page_title" => "Pengguna",
-            "users"    =>    $users
+            "title"      => "Manajemen Pengguna",
+            "page_title" => "Daftar Pengguna",
+            "users"      => $users,
+            "cari"       => $cari
         ]);
     }
     public function pengguna_tambah()

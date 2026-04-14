@@ -7,14 +7,15 @@
     {{-- Search Section --}}
     <div class="flex justify-between items-center mb-12">
         <h2 class="text-2xl font-bold text-gray-800 hidden md:block">Koleksi Buku</h2>
-        <form action="#" method="GET" class="flex w-full md:w-auto gap-2">
+
+        <form action="/daftar-buku" method="GET" class="flex w-full md:w-auto gap-2">
             <div class="relative group">
-                <input type="text" placeholder="Cari judul atau penulis..."
-                    class="border-2 border-gray-100 bg-white rounded-xl px-5 py-2.5 w-full md:w-80 outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all duration-300 shadow-sm">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul atau penulis..."
+                    class="border-2 border-gray-100 bg-white rounded-xl px-5 py-2.5 w-full md:w-80 outline-none focus:border-red-700 focus:ring-4 focus:ring-orange-100 transition-all duration-300 shadow-sm">
             </div>
-            <button
-                class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-orange-200 transition-all active:scale-95">
-                Cari
+            <button type="submit"
+                class="bg-red-700 hover:bg-red-900 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-orange-200 transition-all active:scale-95">
+                <i class="ph ph-magnifying-glass mr-1"></i> Cari
             </button>
         </form>
     </div>

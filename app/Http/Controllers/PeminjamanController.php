@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Buku;
 use App\Models\Peminjaman;
+use App\Models\pengaturan;
 use App\Models\Pengembalian;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,55 +15,83 @@ use function Symfony\Component\Clock\now;
 class PeminjamanController extends Controller
 {
     // Ajukan Pinjaman Buku
-    public function ajukanBuku(Request $request)
-    
-    {
-        // dd($request->all());
-        // Ambil Data Buku Id
-        $buku_id = $request->buku_id;
+public function ajukanBuku(Request $request)
+{
+    $user = Auth::user();
 
-        // Jika Anggota id NuLL
-        $user = Auth::user();
-        if (!$user->anggota) {
-            return back()->with('error', 'Opps!, Profile Kamu Sepertinya Masih Kurang lengkap nih!, silahkan isi data yang lengkap yaaa.');
-        }
-
-        // Ambil Data Anggota Id
-        $anggota_id = Auth::user()->Anggota->id;
-
-
-        // Waktu Saat Ini
-        $SaatIni = Carbon::today();
-
-        // Ambil Data Buku
-        $buku = Buku::findOrFail($buku_id);
-
-        // Cek APakah Stok Buku Tersebut Tersedia?
-        if ($buku->stok_buku === 0) {
-            return back()->with('error', 'Mohon Maaf, Sepertinya stok buku ini kosong!');
-        }
-
-        // Cek Apakah Pengguna ini sedang pinjam buku sebanyakk 3 buku?
-        $pinjaman = Peminjaman::where('anggota_id', $anggota_id)->where('status', 'dipinjam')->count();
-        if ($pinjaman === 3 || $pinjaman >= 3) {
-            return back()->with('error', 'Jumlah Pinjaman kamu sudah Mencapai batas pinjaman, silahkan kembalikan buku pinjamanmu terlebih dahulu!');
-        }
-
-        // batas pengajuan atau nunggu konfirmasi dulu,
-        $batas_pengajuan_pending = Peminjaman::where('anggota_id', $anggota_id)->where('status', 'menunggu')->count();
-        if ($batas_pengajuan_pending === 2 || $batas_pengajuan_pending >= 2) {
-            return back()->with('error', 'kamu telah mencapai batas pengajuan buku!, silahkan tunggu konfirmasi buku yang kamu pinjam sebelumnya.');
-        }
-
-        // Buat Data Peminjaman
-        Peminjaman::create([
-            "buku_id"         =>   $buku_id,
-            "anggota_id"      =>   $anggota_id,
-            "tanggal_pinjam"  =>   $SaatIni
-        ]);
-
-        return back()->with('success', 'selamat, pengajuan buku berhasil silahkan menunggu konfirmasi..');
+    if (!$user->anggota) {
+        return back()->with('error', 'Profil belum lengkap.');
     }
+
+    $anggota_id = $user->anggota->id;
+    $buku_id = $request->buku_id;
+
+    $pengaturan = pengaturan::first();
+    $durasi_max = (int) $pengaturan->max_tanggal_pinjam;
+    $max_pinjaman = (int) $pengaturan->max_pinjam;
+
+    $hariIni = Carbon::today();
+    $batasMaxTanggal = Carbon::today()->addDays($durasi_max);
+
+    $tanggal_pinjam = $request->tanggal_pinjam
+        ? Carbon::parse($request->tanggal_pinjam)
+        : $hariIni;
+
+        $max = Peminjaman::where('anggota_id', $anggota_id)
+        ->where('status', 'dipinjam')
+        ->count();
+    // ❗ VALIDASI FIX
+    if ($max >= $max_pinjaman) {
+        return back()->with('error', 'Batas pinjaman mencapai batas maksimal.');
+    }
+
+    if ($tanggal_pinjam > $batasMaxTanggal) {
+        return back()->with('error', 'Melebihi batas maksimal booking.');
+    }
+
+    $buku = Buku::findOrFail($buku_id);
+
+    if ($buku->stock_buku <= 0) {
+        return back()->with('error', 'Stok buku habis.');
+    }
+
+    // cek pinjaman aktif
+    if (Peminjaman::where('anggota_id', $anggota_id)
+        ->where('status', 'dipinjam')
+        ->count() >= $max_pinjaman) {
+        return back()->with('error', 'Batas pinjaman tercapai.');
+    }
+
+    // cek pending
+    if (Peminjaman::where('anggota_id', $anggota_id)
+        ->where('status', 'pending')
+        ->count() >= 2) {
+        return back()->with('error', 'Terlalu banyak pengajuan pending.');
+    }
+
+    // VALIDASI tanggal pengembalian
+    if ($request->tanggal_pengembalian) {
+        $tanggal_kembali = Carbon::parse($request->tanggal_pengembalian);
+
+        if ($tanggal_kembali < $tanggal_pinjam) {
+            return back()->with('error', 'Tanggal pengembalian tidak valid.');
+        }
+
+        if ($tanggal_kembali > $batasMaxTanggal) {
+            return back()->with('error', 'Tanggal pengembalian melebihi batas.');
+        }
+    }
+
+    // CREATE (CLEAN)
+    Peminjaman::create([
+        "buku_id" => $buku_id,
+        "anggota_id" => $anggota_id,
+        "tanggal_pinjam" => $tanggal_pinjam,
+        "tanggal_pengembalian" => $request->tanggal_pengembalian ?? null
+    ]);
+
+    return back()->with('success', 'Pengajuan berhasil.');
+}
 
     public function kembalikanBuku($id)
     {

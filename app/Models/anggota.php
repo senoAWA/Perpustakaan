@@ -17,7 +17,7 @@ class anggota extends Model
     }
 
         // Relasi Anggota Dengan Peminjaman Buku
-    public function peminjaman_buku() {
+    public function peminjaman() {
         // satu anggota bisa pinjam lebih dari 1
         return $this->hasMany(peminjaman::class);
     }

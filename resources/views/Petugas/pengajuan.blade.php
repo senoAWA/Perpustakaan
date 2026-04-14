@@ -65,10 +65,14 @@
                             </td>
                             <td class="px-4 py-4">
                                 <div class="flex justify-center gap-2">
-                                    <button onclick="openRejectModal('{{ $p->id }}', '{{ $p->buku->judul_buku }}')"
-                                        class="px-4 py-1.5 border border-gray-200 text-gray-400 rounded-full text-xs hover:bg-gray-50 transition">Tolak</button>
-                                    <button onclick="openConfirmModal('{{ $p->id }}', '{{ $p->buku->judul_buku }}')"
-                                        class="px-4 py-1.5 bg-gray-800 text-white rounded-full text-xs font-medium hover:shadow-lg transition">Konfirmasi</button>
+                                    <button
+                                        onclick="openRejectModal('{{ $p->id }}', '{{ $p->buku->judul_buku }}', '{{ $p->tanggal_pengembalian }}')"
+                                        class="px-4 py-1.5 border border-gray-200 text-black rounded-full text-xs hover:bg-gray-50 transition">Tolak</button>
+                                    <button
+                                        onclick="openConfirmModal('{{ $p->id }}','{{ $p->buku->judul_buku }}',{{ $p->tanggal_pengembalian ? 'true' : 'false' }})"
+                                        class="px-4 py-1.5 bg-gray-800 text-white rounded-full text-xs font-medium">
+                                        Konfirmasi
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -259,51 +263,53 @@
                         </div>
 
                         {{-- MODAL KONFIRMASI JATUH TEMPO --}}
-                        <div id="modal-confirm-date"
-                            class="fixed inset-0 z-[1000] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-all duration-300">
-                            <div
-                                class="bg-white w-full max-w-md rounded-[2rem] p-8 shadow-2xl transform scale-95 transition-all duration-300">
-                                <!-- Header -->
-                                <div class="text-center mb-6">
-                                    <div
-                                        class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z">
-                                            </path>
-                                        </svg>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-gray-800">Konfirmasi Peminjaman</h3>
-                                    <p id="confirm-book-title" class="text-sm text-gray-500 mt-1 italic"></p>
-                                </div>
-                                <!-- Form -->
-                                <form id="form-konfirmasi" action="" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="peminjaman_id" id="peminjaman_id_input">
-                                    <div class="space-y-4">
-                                        <div>
-                                            <label class="text-xs font-bold text-gray-400 uppercase ml-1">Tanggal Jatuh
-                                                Tempo</label>
-                                            <input type="date" name="tanggal_pengembalian" required
-                                                class="w-full mt-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
-                                            <p class="text-[10px] text-gray-400 mt-2 px-1">* Tentukan kapan buku ini harus
-                                                dikembalikan oleh peminjam.</p>
-                                        </div>
-                                    </div>
-                                    <!-- Action Buttons -->
-                                    <div class="grid grid-cols-2 gap-3 mt-8">
-                                        <button type="button" onclick="closeConfirmModal()"
-                                            class="px-4 py-3 bg-gray-100 text-gray-600 rounded-xl font-semibold hover:bg-gray-200 transition">
-                                            Batal
-                                        </button>
-                                        <button type="submit"
-                                            class="px-4 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 shadow-lg shadow-emerald-200 transition">
-                                            Setujui Pinjaman
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
+<div id="modal-confirm-date"
+    class="fixed inset-0 z-[1000] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-all duration-300">
+
+    <div
+        class="bg-white w-full max-w-md rounded-[2rem] p-8 shadow-2xl transform scale-95 transition-all duration-300">
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Konfirmasi Peminjaman</h3>
+            <p id="confirm-book-title" class="text-sm text-gray-500 mt-1 italic"></p>
+        </div>
+
+        <!-- Form -->
+        <form id="form-konfirmasi" action="/pengajuan-konfirmasi" method="POST">
+            @csrf
+
+            <input type="hidden" name="peminjaman_id" id="peminjaman_id_input">
+
+            <!-- WRAPPER INPUT -->
+            <div id="tanggal-wrapper" class="space-y-2">
+                <label class="text-xs font-bold text-gray-400 uppercase">
+                    Tanggal Jatuh Tempo
+                </label>
+
+                <input type="date" name="tanggal_pengembalian" id="tanggal_input"
+                    class="w-full mt-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+
+                <p class="text-[10px] text-gray-400">
+                    * Wajib diisi jika belum ada tanggal pengembalian
+                </p>
+            </div>
+
+            <!-- ACTION -->
+            <div class="grid grid-cols-2 gap-3 mt-8">
+                <button type="button" onclick="closeConfirmModal()"
+                    class="px-4 py-3 bg-gray-100 text-gray-600 rounded-xl">
+                    Batal
+                </button>
+
+                <button type="submit"
+                    class="px-4 py-3 bg-emerald-600 text-white rounded-xl">
+                    Setujui
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
                         {{-- MODAL TOLAK PEMINJAMAN --}}
                         <div id="modal-reject"
@@ -424,31 +430,49 @@
             }
         });
 
-        function openConfirmModal(id, judul) {
-            const modal = document.getElementById('modal-confirm-date');
-            const titleDisp = document.getElementById('confirm-book-title');
-            const idInput = document.getElementById('peminjaman_id_input');
-            const form = document.getElementById('form-konfirmasi');
 
-            // Isi data ke modal
-            titleDisp.innerText = judul;
+        function openConfirmModal(id, judul, sudahAdaTanggal) {
+            const modal = document.getElementById('modal-confirm-date');
+            const title = document.getElementById('confirm-book-title');
+            const idInput = document.getElementById('peminjaman_id_input');
+
+            const wrapper = document.getElementById('tanggal-wrapper');
+            const input = document.getElementById('tanggal_input');
+
+            // isi data
+            title.innerText = judul;
             idInput.value = id;
 
-            // Set Action URL (Sesuaikan dengan route Laravel kamu)
-            form.action = `/pengajuan-konfirmasi`;
+            // RESET dulu (biar gak bawa state lama)
+            wrapper.style.display = 'block';
+            input.required = false;
+            input.value = '';
 
-            // Tampilkan Modal
+            // LOGIC UTAMA
+            if (sudahAdaTanggal === true) {
+                // sudah ada → hide
+                wrapper.style.display = 'none';
+                input.required = false;
+            } else {
+                // belum ada → tampil & wajib
+                wrapper.style.display = 'block';
+                input.required = true;
+            }
+
+            // tampilkan modal
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+
             setTimeout(() => {
                 modal.classList.add('opacity-100');
                 modal.querySelector('div').classList.remove('scale-95');
                 modal.querySelector('div').classList.add('scale-100');
             }, 10);
         }
-        //modal konfirmasi
+
         function closeConfirmModal() {
             const modal = document.getElementById('modal-confirm-date');
+
             modal.classList.remove('opacity-100');
             modal.querySelector('div').classList.remove('scale-100');
             modal.querySelector('div').classList.add('scale-95');
@@ -470,20 +494,31 @@
             const titleDisp = document.getElementById('reject-book-title');
             const form = document.getElementById('form-reject');
 
-            // Isi data ke modal
-            titleDisp.innerText = judul;
+            // Cek apakah elemen ada agar tidak error "null"
+            if (!modal || !form) {
+                console.error("Elemen modal atau form tidak ditemukan di HTML!");
+                return;
+            }
 
-            // Set Action URL (Sesuaikan dengan route di web.php Anda)
-            form.action = `/admin/peminjaman/tolak/${id}`;
+            // Isi data
+            if (titleDisp) titleDisp.innerText = judul;
 
-            // Animasi Tampil
+            // Set Action URL - Gunakan URL relatif atau template literal yang benar
+            form.action = "/admin/peminjaman/tolak/" + id;
+
+            // Tampilkan Modal
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => {
+
+            // Gunakan requestAnimationFrame untuk animasi yang lebih mulus
+            requestAnimationFrame(() => {
                 modal.classList.add('opacity-100');
-                modal.querySelector('div').classList.remove('scale-95');
-                modal.querySelector('div').classList.add('scale-100');
-            }, 10);
+                const modalContent = modal.querySelector('div');
+                if (modalContent) {
+                    modalContent.classList.remove('scale-95');
+                    modalContent.classList.add('scale-100');
+                }
+            });
         }
 
         function closeRejectModal() {

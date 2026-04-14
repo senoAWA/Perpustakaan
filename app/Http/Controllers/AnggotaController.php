@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\anggota;
 use App\Models\Buku;
+use App\Models\notif;
 use App\Models\peminjaman;
 use App\Models\pengembalian;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class AnggotaController extends Controller
         $pengembalian = peminjaman::where('anggota_id', Auth::user()->Anggota->id ?? null)
             ->where('status', 'dikembalikan')->count();
 
-         // Ambil Data Anggota
+        // Ambil Data Anggota
         $anggota = Auth::user();
         // dd($anggota);
 
@@ -48,7 +49,7 @@ class AnggotaController extends Controller
         $alamat = optional($anggota->anggota)->alamat ? 10 : 0;
 
         $total = $general + $foto + $nama_lengkap + $nomer_induk + $jk + $tgl_lahir + $alamat;
-        return view('anggota.dashboard-anggota',[
+        return view('anggota.dashboard-anggota', [
             "title" => "Dashboard Anggota",
             "page_title" => "Dashboard Anggota",
             "buku" => Buku::all(),
@@ -58,29 +59,43 @@ class AnggotaController extends Controller
         ]);
     }
 
-    public function daftarBuku()
+    public function daftarBuku(Request $request)
     {
-        return view('anggota.daftar-buku',[
+        // Ambil input search dari URL
+        $search = $request->query('search');
+
+        // Mulai query buku
+        $queryBuku = Buku::query();
+
+        // Jika ada input search, filter berdasarkan judul atau penulis
+        if ($search) {
+            $queryBuku->where('judul_buku', 'like', '%' . $search . '%')
+                ->orWhere('penulis', 'like', '%' . $search . '%');
+        }
+
+        return view('anggota.daftar-buku', [
             "title" => "Daftar Buku",
             "page_title" => "Daftar Buku",
-            "buku" => Buku::all(),
+            // Ambil hasilnya (pake get() atau paginate())
+            "buku" => $queryBuku->get(),
             "anggota" => anggota::all()
         ]);
     }
 
-    public function detailBuku(buku $buku){
-        return view('anggota.detail-buku',[
+    public function detailBuku(buku $buku)
+    {
+        return view('anggota.detail-buku', [
             "title" => "Detail Buku",
             "page_title" => "Detail Buku",
             "buku" => $buku
-        ]); 
+        ]);
     }
     public function peminjaman()
     {
         // Ambil Data Anggota Id
         $anggota_id = Auth::user()->Anggota->id ?? null;
         // Ambil Data Pengajuan dan Pengembalian Berdasarkan Anggota Id
-        $pengajuan = peminjaman::whereIn('status', ['menunggu_konfirmasi','menunggu_pembayaran', 'pending','dipinjam'])
+        $pengajuan = peminjaman::whereIn('status', ['menunggu_konfirmasi', 'menunggu_pembayaran', 'pending', 'dipinjam'])
             ->where('anggota_id', $anggota_id)
             ->paginate(10);
 
@@ -108,7 +123,7 @@ class AnggotaController extends Controller
     {
         // Ambil Data Peminjaman
         $peminjaman = peminjaman::findOrFail($request->peminjaman_id);
-        
+
         // Waktu Hari Ini
         $hariIni = Carbon::today();
         // Waktu Jatuh Tempo
@@ -120,12 +135,12 @@ class AnggotaController extends Controller
         // Jika Hari Ini Lebih Besar Dari Jatuh Tempo, maka hitung keterlambatan
         if ($hariIni->gt($jatuhTempo)) {
             $terlambat = $jatuhTempo->diffInDays($hariIni);
-            }
+        }
 
-            //ubah status peminjaman menjadi menunggu konfirmasi
-            $peminjaman->status = "menunggu_konfirmasi";
-            $peminjaman->save();
-        
+        //ubah status peminjaman menjadi menunggu konfirmasi
+        $peminjaman->status = "menunggu_konfirmasi";
+        $peminjaman->save();
+
         // Buat Data Pengembalian
         pengembalian::create([
             "peminjaman_id"   =>   $peminjaman->id,
@@ -137,4 +152,23 @@ class AnggotaController extends Controller
         return back()->with('success', 'Ajukan Pengembalian Berhasil, silahkan menunggu konfirmasi..');
     }
 
+    public function notif($id)
+    {
+        $notif = notif::where('anggota_id', $id)->get();
+        return view('anggota.notif', [
+            "title" => "Notifikasi",
+            "page_title" => "Notifikasi",
+            "notifikasi" => $notif
+        ]);
+    }
+
+    public function updateNotif($id)
+    {
+        $notif = notif::where('anggota_id', $id)->get();
+        foreach ($notif as $n) {
+            $n->status = "read";
+            $n->save();
+        }
+        return back()->with('success', 'Notifikasi Berhasil Diperbarui');
+    }
 }
